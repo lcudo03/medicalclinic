@@ -25,8 +25,8 @@ public class PatientService {
         return patientMapper.toDTOList(patientRepository.findAll());
     }
 
-    public PatientDTO getPatientDTO(String email) {
-        return patientMapper.toDTO(getPatient(email));
+    public PatientDTO getPatient(String email) {
+        return patientMapper.toDTO(findByEmail(email));
     }
 
 
@@ -51,7 +51,7 @@ public class PatientService {
 
 
     public PatientDTO modifyPatient(String email, UpdatePatientDTO dto) {
-        Patient patient = getPatient(email);
+        Patient patient = findByEmail(email);
 
         patientMapper.updatePatient(dto, patient);
 
@@ -67,7 +67,7 @@ public class PatientService {
 
     }
 
-    private Patient getPatient(String email) {
+    private Patient findByEmail(String email) {
         return patientRepository.findByEmail(email)
                 .orElseThrow(() -> new PatientNotFoundException(email));
     }

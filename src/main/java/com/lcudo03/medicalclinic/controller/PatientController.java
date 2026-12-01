@@ -28,7 +28,7 @@ public class PatientController {
 
     @GetMapping("/{email}")
     public PatientDTO getPatient(@PathVariable String email) {
-        return service.getPatientDTO(email);
+        return service.getPatient(email);
     }
 
     @PostMapping
