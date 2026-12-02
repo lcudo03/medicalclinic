@@ -4,7 +4,6 @@ import com.lcudo03.medicalclinic.dto.ChangePassword;
 import com.lcudo03.medicalclinic.dto.CreatePatientDTO;
 import com.lcudo03.medicalclinic.dto.PatientDTO;
 import com.lcudo03.medicalclinic.dto.UpdatePatientDTO;
-import com.lcudo03.medicalclinic.model.Patient;
 import com.lcudo03.medicalclinic.service.PatientService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,15 +32,12 @@ public class PatientController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PatientDTO addPatient(
-            @Valid @RequestBody CreatePatientDTO dto) {
+    public PatientDTO addPatient(@Valid @RequestBody CreatePatientDTO dto) {
         return service.addPatient(dto);
     }
 
     @PutMapping("/{email}")
-    public PatientDTO modifyPatient(
-            @PathVariable String email,
-            @Valid @RequestBody UpdatePatientDTO dto) {
+    public PatientDTO modifyPatient(@PathVariable String email, @Valid @RequestBody UpdatePatientDTO dto) {
         return service.modifyPatient(email, dto);
     }
 
@@ -53,9 +49,7 @@ public class PatientController {
 
     @PatchMapping("/{email}/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changePassword(
-            @PathVariable String email,
-            @Valid @RequestBody ChangePassword request) {
+    public void changePassword(@PathVariable String email, @Valid @RequestBody ChangePassword request) {
         service.changePassword(email, request);
     }
 

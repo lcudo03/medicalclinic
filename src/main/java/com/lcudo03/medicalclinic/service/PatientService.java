@@ -9,7 +9,6 @@ import com.lcudo03.medicalclinic.exception.PatientNotFoundException;
 import com.lcudo03.medicalclinic.mapper.PatientMapper;
 import com.lcudo03.medicalclinic.model.Patient;
 import com.lcudo03.medicalclinic.repository.PatientRepository;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -32,13 +31,10 @@ public class PatientService {
 
     public PatientDTO addPatient(CreatePatientDTO dto) {
         Patient patient = patientMapper.toPatient(dto);
-
         if (patientRepository.findByEmail(patient.getEmail()).isPresent()) {
             throw new PatientAlreadyExistsException(patient.getEmail());
         }
-
         Patient savedPatient = patientRepository.addPatient(patient);
-
         return patientMapper.toDTO(savedPatient);
     }
 
@@ -54,7 +50,6 @@ public class PatientService {
         Patient patient = findByEmail(email);
 
         patientMapper.updatePatient(dto, patient);
-
         return patientMapper.toDTO(patient);
     }
 
@@ -62,7 +57,6 @@ public class PatientService {
     public void changePassword(String email, ChangePassword request) {
         Patient patient = patientRepository.findByEmail(email)
                 .orElseThrow(() -> new PatientNotFoundException(email));
-
         patientRepository.changePassword(patient, request.newPassword());
 
     }

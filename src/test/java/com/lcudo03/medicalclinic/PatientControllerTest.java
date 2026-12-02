@@ -110,7 +110,8 @@ class PatientControllerTest {
         String email = "jan@gmail.com";
 
         // when and then
-        mockMvc.perform(delete("/patients/{email}", email)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/patients/{email}", email))
+                .andExpect(status().isNoContent());
         verify(service).removePatient(email);
     }
 
