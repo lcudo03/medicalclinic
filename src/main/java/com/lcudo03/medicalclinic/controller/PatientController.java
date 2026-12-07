@@ -1,3 +1,4 @@
+
 package com.lcudo03.medicalclinic.controller;
 
 import com.lcudo03.medicalclinic.dto.ChangePassword;
@@ -18,7 +19,6 @@ import java.util.List;
 public class PatientController {
 
     private final PatientService service;
-
 
     @GetMapping
     public List<PatientDTO> getPatients() {
@@ -52,5 +52,4 @@ public class PatientController {
     public void changePassword(@PathVariable String email, @Valid @RequestBody ChangePassword request) {
         service.changePassword(email, request);
     }
-
 }
