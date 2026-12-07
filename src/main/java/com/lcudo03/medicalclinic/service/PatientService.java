@@ -9,6 +9,7 @@ import com.lcudo03.medicalclinic.exception.PatientNotFoundException;
 import com.lcudo03.medicalclinic.mapper.PatientMapper;
 import com.lcudo03.medicalclinic.model.Patient;
 import com.lcudo03.medicalclinic.repository.PatientRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,49 +21,48 @@ public class PatientService {
     private final PatientRepository patientRepository;
     private final PatientMapper patientMapper;
 
+    @Transactional
     public List<PatientDTO> getPatients() {
         return patientMapper.toDTOList(patientRepository.findAll());
     }
 
+    @Transactional
     public PatientDTO getPatient(String email) {
         return patientMapper.toDTO(findByEmail(email));
     }
 
-
+    @Transactional
     public PatientDTO addPatient(CreatePatientDTO dto) {
         Patient patient = patientMapper.toPatient(dto);
-        if (patientRepository.findByEmail(patient.getEmail()).isPresent()) {
+        if (patientRepository.findById(patient.getEmail()).isPresent()) {
             throw new PatientAlreadyExistsException(patient.getEmail());
         }
-        Patient savedPatient = patientRepository.addPatient(patient);
+        Patient savedPatient = patientRepository.save(patient);
         return patientMapper.toDTO(savedPatient);
     }
 
-
+    @Transactional
     public void removePatient(String email) {
-        if (!patientRepository.deleteByEmail(email)) {
-            throw new PatientNotFoundException(email);
-        }
+        patientRepository.delete(findByEmail(email));
     }
 
-
+    @Transactional
     public PatientDTO modifyPatient(String email, UpdatePatientDTO dto) {
         Patient patient = findByEmail(email);
-
         patientMapper.updatePatient(dto, patient);
         return patientMapper.toDTO(patient);
     }
 
-
+    @Transactional
     public void changePassword(String email, ChangePassword request) {
-        Patient patient = patientRepository.findByEmail(email)
-                .orElseThrow(() -> new PatientNotFoundException(email));
-        patientRepository.changePassword(patient, request.newPassword());
+        Patient patient = findByEmail(email);
+        patient.setPassword(request.newPassword());
+        patientRepository.save(patient);
 
     }
 
     private Patient findByEmail(String email) {
-        return patientRepository.findByEmail(email)
+        return patientRepository.findById(email)
                 .orElseThrow(() -> new PatientNotFoundException(email));
     }
 
