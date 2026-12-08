@@ -6,4 +6,5 @@ public record UpdateUserDTO(
         @NotBlank String firstName,
         @NotBlank String lastName,
         @NotBlank String phoneNumber
-) {}
+) {
+}

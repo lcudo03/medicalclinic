@@ -1,4 +1,3 @@
-
 package com.lcudo03.medicalclinic.mapper;
 
 import com.lcudo03.medicalclinic.dto.*;
@@ -11,7 +10,6 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface PatientMapper {
-
     @Mapping(target = "email", source = "user.email")
     @Mapping(target = "firstName", source = "user.firstName")
     @Mapping(target = "lastName", source = "user.lastName")

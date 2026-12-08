@@ -8,4 +8,5 @@ import java.time.LocalDate;
 public record UpdatePatientDTO(
         @NotBlank String idCardNo,
         @NotNull LocalDate birthday
-) {}
+) {
+}

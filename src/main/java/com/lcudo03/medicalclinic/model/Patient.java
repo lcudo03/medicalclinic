@@ -1,6 +1,5 @@
 package com.lcudo03.medicalclinic.model;
 
-
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;

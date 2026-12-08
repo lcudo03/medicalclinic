@@ -10,12 +10,9 @@ import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
-
     UserDTO toDTO(User user);
-
     @Mapping(target = "id", ignore = true)
     User toUser(CreateUserDTO dto);
-
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "email", ignore = true)
     @Mapping(target = "password", ignore = true)

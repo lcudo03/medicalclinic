@@ -1,4 +1,3 @@
-
 package com.lcudo03.medicalclinic;
 
 import com.lcudo03.medicalclinic.dto.*;

@@ -9,4 +9,5 @@ public record CreateUserDTO(
         @NotBlank String firstName,
         @NotBlank String lastName,
         @NotBlank String phoneNumber
-) {}
+) {
+}

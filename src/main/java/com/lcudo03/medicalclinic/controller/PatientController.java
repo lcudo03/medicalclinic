@@ -1,4 +1,3 @@
-
 package com.lcudo03.medicalclinic.controller;
 
 import com.lcudo03.medicalclinic.dto.ChangePassword;

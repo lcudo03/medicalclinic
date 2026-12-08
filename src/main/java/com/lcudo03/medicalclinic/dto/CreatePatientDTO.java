@@ -9,4 +9,5 @@ public record CreatePatientDTO(
         @NotNull Long userId,
         @NotBlank String idCardNo,
         @NotNull LocalDate birthday
-) {}
+) {
+}

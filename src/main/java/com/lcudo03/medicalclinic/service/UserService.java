@@ -1,4 +1,3 @@
-
 package com.lcudo03.medicalclinic.service;
 
 import com.lcudo03.medicalclinic.dto.CreateUserDTO;
@@ -38,7 +37,6 @@ public class UserService {
         if (userRepository.existsByEmail(dto.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "User already exists");
         }
-
         User user = userMapper.toUser(dto);
         return userMapper.toDTO(userRepository.save(user));
     }
@@ -56,7 +54,6 @@ public class UserService {
         if (patientRepository.existsByUser_Id(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "User has a patient profile");
         }
-
         userRepository.delete(user);
     }
 
