@@ -1,16 +1,13 @@
 package com.lcudo03.medicalclinic.model;
 
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "patients")
@@ -20,33 +17,24 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 public class Patient {
-    @Id
-    @NotBlank
-    @Email
-    @Column(name = "email", nullable = false)
-    private String email;
 
-    @NotBlank
-    @Column(name = "password", nullable = false)
-    private String password;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @NotBlank
     @Column(name = "id_card_no", nullable = false)
     private String idCardNo;
 
-    @NotBlank
-    @Column(name = "first_name", nullable = false)
-    private String firstName;
-
-    @NotBlank
-    @Column(name = "last_name", nullable = false)
-    private String lastName;
-
-    @NotBlank
-    @Column(name = "phone_number", nullable = false)
-    private String phoneNumber;
 
     @NotNull
     @Column(name = "birthday", nullable = false)
     private LocalDate birthday;
+
+    @OneToMany(mappedBy = "patient")
+    private List<Appointment> appointments = new ArrayList<>();
+
+    @OneToOne(optional = false)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
 }
