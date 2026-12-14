@@ -13,6 +13,18 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class Appointment {
+
+    public Appointment(Doctor doctor, LocalDateTime startAt, LocalDateTime endAt) {
+        this.doctor = doctor;
+        this.startAt = startAt;
+        this.endAt = endAt;
+    }
+
+    public void updateTime(LocalDateTime startAt, LocalDateTime endAt) {
+        this.startAt = startAt;
+        this.endAt = endAt;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

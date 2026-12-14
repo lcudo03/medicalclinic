@@ -35,29 +35,19 @@ public class AppointmentService {
         Doctor doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
         checkTime(doctorId, null, dto.startAt(), dto.endAt());
-        Appointment appointment = new Appointment();
-        appointment.setDoctor(doctor);
-        appointment.setStartAt(dto.startAt());
-        appointment.setEndAt(dto.endAt());
+        Appointment appointment = new Appointment(doctor, dto.startAt(), dto.endAt());
         return toDTO(appointmentRepository.save(appointment));
     }
 
     public AppointmentDTO updateAppointment(Long id, CreateAppointmentDTO dto) {
         Appointment appointment = findAppointment(id);
         checkTime(appointment.getDoctor().getId(), id, dto.startAt(), dto.endAt());
-        appointment.setStartAt(dto.startAt());
-        appointment.setEndAt(dto.endAt());
+        appointment.updateTime(dto.startAt(), dto.endAt());
         return toDTO(appointmentRepository.save(appointment));
     }
 
     public void deleteAppointment(Long id) {
         appointmentRepository.delete(findAppointment(id));
-    }
-
-    public List<AppointmentDTO> getAvailableAppointments(Long doctorId) {
-        return appointmentRepository.findByDoctor_Id(doctorId).stream()
-                .filter(a -> a.getPatient() == null && a.getStartAt().isAfter(now()))
-                .map(this::toDTO).toList();
     }
 
     public AppointmentDTO bookAppointment(Long id, BookAppointmentDTO dto) {
@@ -71,11 +61,17 @@ public class AppointmentService {
         return toDTO(appointmentRepository.save(appointment));
     }
 
-    public List<AppointmentDTO> getPatientAppointments(Long patientId) {
-        if (!patientRepository.existsById(patientId)) {
+    public List<AppointmentDTO> getAppointments(Boolean available, Long doctorId, Long patientId) {
+        if (patientId != null && !patientRepository.existsById(patientId)) {
             throw new PatientNotFoundException(patientId);
         }
-        return appointmentRepository.findByPatient_Id(patientId).stream().map(this::toDTO).toList();
+
+        return appointmentRepository.findAll().stream()
+                .filter(a -> doctorId == null || a.getDoctor().getId().equals(doctorId))
+                .filter(a -> patientId == null || (a.getPatient() != null && a.getPatient().getId().equals(patientId)))
+                .filter(a -> available == null || available.equals(a.getPatient() == null && a.getStartAt().isAfter(now())))
+                .map(this::toDTO)
+                .toList();
     }
 
     private Appointment findAppointment(Long id) {

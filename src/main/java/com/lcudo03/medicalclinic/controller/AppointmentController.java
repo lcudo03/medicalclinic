@@ -42,18 +42,13 @@ public class AppointmentController {
         service.deleteAppointment(id);
     }
 
-    @GetMapping("/doctors/{doctorId}/appointments/available")
-    public List<AppointmentDTO> getAvailableAppointments(@PathVariable Long doctorId) {
-        return service.getAvailableAppointments(doctorId);
-    }
-
     @PostMapping("/appointments/{id}/book")
     public AppointmentDTO bookAppointment(@PathVariable Long id, @Valid @RequestBody BookAppointmentDTO dto) {
         return service.bookAppointment(id, dto);
     }
 
-    @GetMapping("/patients/{email}/appointments")
-    public List<AppointmentDTO> getPatientAppointments(@PathVariable Long patientId) {
-        return service.getPatientAppointments(patientId);
+    @GetMapping("/appointments")
+    public List<AppointmentDTO> getAppointments(@RequestParam(required = false) Boolean available, @RequestParam(required = false) Long doctorId, @RequestParam(required = false) Long patientId) {
+        return service.getAppointments(available, doctorId, patientId);
     }
 }
