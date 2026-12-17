@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -40,16 +42,18 @@ class PatientControllerTest {
         // given
         PatientDTO patient1 = new PatientDTO("jan@gmail.com", "ABC123", "Jan", "Kowalski", "123456789", LocalDate.of(2000, 1, 1));
         PatientDTO patient2 = new PatientDTO("anna@gmail.com", "DEF456", "Anna", "Nowak", "987654321", LocalDate.of(2001, 2, 2));
-        when(service.getPatients()).thenReturn(List.of(patient1, patient2));
+        when(service.getPatients(0, 10)).thenReturn(new PageImpl<>(List.of(patient1, patient2), PageRequest.of(0, 10), 2));
 
         // when and then
         mockMvc.perform(get("/patients"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].firstName").value("Jan"))
-                .andExpect(jsonPath("$[1].firstName").value("Anna"))
-                .andExpect(jsonPath("$[0].password").doesNotExist());
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].firstName").value("Jan"))
+                .andExpect(jsonPath("$.content[1].firstName").value("Anna"))
+                .andExpect(jsonPath("$.content[0].password").doesNotExist())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10));
     }
 
     @Test

@@ -1,12 +1,10 @@
 package com.lcudo03.medicalclinic.controller;
 
-import com.lcudo03.medicalclinic.dto.ChangePassword;
-import com.lcudo03.medicalclinic.dto.CreatePatientDTO;
-import com.lcudo03.medicalclinic.dto.PatientDTO;
-import com.lcudo03.medicalclinic.dto.UpdatePatientDTO;
+import com.lcudo03.medicalclinic.dto.*;
 import com.lcudo03.medicalclinic.service.PatientService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,8 +18,8 @@ public class PatientController {
     private final PatientService service;
 
     @GetMapping
-    public List<PatientDTO> getPatients() {
-        return service.getPatients();
+    public PageDTO<PatientDTO> getPatients(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+        return PageDTO.from(service.getPatients(page, size));
     }
 
     @GetMapping("/{email}")

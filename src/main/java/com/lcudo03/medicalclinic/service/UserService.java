@@ -8,12 +8,14 @@ import com.lcudo03.medicalclinic.model.User;
 import com.lcudo03.medicalclinic.repository.PatientRepository;
 import com.lcudo03.medicalclinic.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -23,8 +25,9 @@ public class UserService {
     private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
-    public List<UserDTO> getUsers() {
-        return userRepository.findAll().stream().map(userMapper::toDTO).toList();
+    public Page<UserDTO> getUsers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return userRepository.findAll(pageable).map(userMapper::toDTO);
     }
 
     @Transactional(readOnly = true)

@@ -13,6 +13,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import org.mockito.Mockito;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -41,10 +44,11 @@ public class PatientServiceTest {
         // given
         Patient patient1 = createPatient(createUser(1L, "jan@gmail.com", "Jan", "Nowacki"));
         Patient patient2 = createPatient(createUser(2L, "anna@gmail.com", "Anna", "Nowak"));
-        when(patientRepository.findAll()).thenReturn(List.of(patient1, patient2));
+        when(patientRepository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(patient1, patient2)));
 
         // when
-        List<PatientDTO> result = patientService.getPatients();
+        Page<PatientDTO> page = patientService.getPatients(0, 10);
+        List<PatientDTO> result = page.getContent();
 
         // then
         Assertions.assertAll(

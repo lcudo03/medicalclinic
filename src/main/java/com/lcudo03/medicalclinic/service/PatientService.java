@@ -1,10 +1,7 @@
 
 package com.lcudo03.medicalclinic.service;
 
-import com.lcudo03.medicalclinic.dto.ChangePassword;
-import com.lcudo03.medicalclinic.dto.CreatePatientDTO;
-import com.lcudo03.medicalclinic.dto.PatientDTO;
-import com.lcudo03.medicalclinic.dto.UpdatePatientDTO;
+import com.lcudo03.medicalclinic.dto.*;
 import com.lcudo03.medicalclinic.exception.PatientNotFoundException;
 import com.lcudo03.medicalclinic.mapper.PatientMapper;
 import com.lcudo03.medicalclinic.model.Patient;
@@ -12,12 +9,13 @@ import com.lcudo03.medicalclinic.model.User;
 import com.lcudo03.medicalclinic.repository.PatientRepository;
 import com.lcudo03.medicalclinic.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -27,8 +25,9 @@ public class PatientService {
     private final PatientMapper patientMapper;
 
     @Transactional(readOnly = true)
-    public List<PatientDTO> getPatients() {
-        return patientMapper.toDTOList(patientRepository.findAll());
+    public Page<PatientDTO> getPatients(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return patientRepository.findAll(pageable).map(patientMapper::toDTO);
     }
 
     @Transactional(readOnly = true)

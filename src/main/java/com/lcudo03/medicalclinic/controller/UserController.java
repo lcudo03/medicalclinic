@@ -1,6 +1,7 @@
 package com.lcudo03.medicalclinic.controller;
 
 import com.lcudo03.medicalclinic.dto.CreateUserDTO;
+import com.lcudo03.medicalclinic.dto.PageDTO;
 import com.lcudo03.medicalclinic.dto.UpdateUserDTO;
 import com.lcudo03.medicalclinic.dto.UserDTO;
 import com.lcudo03.medicalclinic.service.UserService;
@@ -19,8 +20,8 @@ public class UserController {
     private final UserService service;
 
     @GetMapping
-    public List<UserDTO> getUsers() {
-        return service.getUsers();
+    public PageDTO<UserDTO> getUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+        return PageDTO.from(service.getUsers(page, size));
     }
 
     @GetMapping("/{id}")
