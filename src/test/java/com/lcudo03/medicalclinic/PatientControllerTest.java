@@ -1,17 +1,17 @@
-
 package com.lcudo03.medicalclinic;
 
 import com.lcudo03.medicalclinic.dto.*;
-import com.lcudo03.medicalclinic.exception.PatientAlreadyExistsException;
 import com.lcudo03.medicalclinic.exception.PatientNotFoundException;
 import com.lcudo03.medicalclinic.service.PatientService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:medicalclinic_test")
 @AutoConfigureMockMvc
 class PatientControllerTest {
 
@@ -71,7 +71,7 @@ class PatientControllerTest {
     @Test
     void addPatient_ValidData_PatientCreated() throws Exception {
         // given
-        CreatePatientDTO request = new CreatePatientDTO("jan@gmail.com", "password123", "ABC123", "Jan", "Kowalski", "123456789", LocalDate.of(2000, 1, 1));
+        CreatePatientDTO request = new CreatePatientDTO(1L, "ABC123", LocalDate.of(2000, 1, 1));
         PatientDTO response = new PatientDTO("jan@gmail.com", "ABC123", "Jan", "Kowalski", "123456789", LocalDate.of(2000, 1, 1));
         when(service.addPatient(request)).thenReturn(response);
 
@@ -81,6 +81,7 @@ class PatientControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value("jan@gmail.com"))
+                .andExpect(jsonPath("$.idCardNo").value("ABC123"))
                 .andExpect(jsonPath("$.firstName").value("Jan"))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
@@ -89,8 +90,8 @@ class PatientControllerTest {
     void modifyPatient_ValidData_PatientUpdated() throws Exception {
         // given
         String email = "jan@gmail.com";
-        UpdatePatientDTO request = new UpdatePatientDTO("XYZ789", "Janusz", "Nowak", "987654321", LocalDate.of(1999, 5, 15));
-        PatientDTO response = new PatientDTO(email, "XYZ789", "Janusz", "Nowak", "987654321", LocalDate.of(1999, 5, 15));
+        UpdatePatientDTO request = new UpdatePatientDTO("XYZ789", LocalDate.of(1999, 5, 15));
+        PatientDTO response = new PatientDTO(email, "XYZ789", "Jan", "Kowalski", "123456789", LocalDate.of(1999, 5, 15));
         when(service.modifyPatient(email, request)).thenReturn(response);
 
         // when and then
@@ -99,9 +100,10 @@ class PatientControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(email))
-                .andExpect(jsonPath("$.firstName").value("Janusz"))
-                .andExpect(jsonPath("$.lastName").value("Nowak"))
-                .andExpect(jsonPath("$.idCardNo").value("XYZ789"));
+                .andExpect(jsonPath("$.firstName").value("Jan"))
+                .andExpect(jsonPath("$.lastName").value("Kowalski"))
+                .andExpect(jsonPath("$.idCardNo").value("XYZ789"))
+                .andExpect(jsonPath("$.birthday").value("1999-05-15"));
     }
 
     @Test
@@ -142,28 +144,28 @@ class PatientControllerTest {
     }
 
     @Test
-    void addPatient_EmailAlreadyExists_ConflictReturned() throws Exception {
+    void addPatient_UserAlreadyHasPatient_ConflictReturned() throws Exception {
         // given
-        CreatePatientDTO request = new CreatePatientDTO("jan@gmail.com", "password123", "ABC123", "Jan", "Kowalski", "123456789", LocalDate.of(2000, 1, 1));
-        when(service.addPatient(any(CreatePatientDTO.class))).thenThrow(new PatientAlreadyExistsException(request.email()));
+        CreatePatientDTO request = new CreatePatientDTO(1L, "ABC123", LocalDate.of(2000, 1, 1));
+        when(service.addPatient(request)).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "User already has a patient profile"));
 
         // when and then
         mockMvc.perform(post("/patients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").isNotEmpty());
+                .andExpect(status().isConflict());
     }
 
     @Test
     void addPatient_InvalidData_BadRequestReturned() throws Exception {
         // given
-        CreatePatientDTO request = new CreatePatientDTO("", "password123", "ABC123", "Jan", "Kowalski", "123456789", LocalDate.of(2000, 1, 1));
+        CreatePatientDTO request = new CreatePatientDTO(null, "ABC123", LocalDate.of(2000, 1, 1));
 
         // when and then
         mockMvc.perform(post("/patients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
+        verify(service, never()).addPatient(any(CreatePatientDTO.class));
     }
 }
