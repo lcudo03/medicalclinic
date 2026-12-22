@@ -10,5 +10,4 @@ public record PatientDTO(
         String phoneNumber,
         LocalDate birthday
 ) {
-
 }
