@@ -5,6 +5,9 @@ import com.lcudo03.medicalclinic.dto.*;
 import com.lcudo03.medicalclinic.model.*;
 import com.lcudo03.medicalclinic.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,25 +15,27 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
 
-    public List<AppointmentDTO> getAppointments() {
-        return appointmentRepository.findAll().stream().map(this::toDTO).toList();
+    @Transactional(readOnly = true)
+    public Page<AppointmentDTO> getAppointments(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return appointmentRepository.findAll(pageable).map(this::toDTO);
     }
 
+    @Transactional(readOnly = true)
     public AppointmentDTO getAppointment(Long id) {
         return toDTO(findAppointment(id));
     }
 
+    @Transactional
     public AppointmentDTO createAppointment(Long doctorId, CreateAppointmentDTO dto) {
         Doctor doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
@@ -39,6 +44,7 @@ public class AppointmentService {
         return toDTO(appointmentRepository.save(appointment));
     }
 
+    @Transactional
     public AppointmentDTO updateAppointment(Long id, CreateAppointmentDTO dto) {
         Appointment appointment = findAppointment(id);
         checkTime(appointment.getDoctor().getId(), id, dto.startAt(), dto.endAt());
@@ -46,10 +52,12 @@ public class AppointmentService {
         return toDTO(appointmentRepository.save(appointment));
     }
 
+    @Transactional
     public void deleteAppointment(Long id) {
         appointmentRepository.delete(findAppointment(id));
     }
 
+    @Transactional
     public AppointmentDTO bookAppointment(Long id, BookAppointmentDTO dto) {
         Appointment appointment = findAppointment(id);
         if (appointment.getPatient() != null || !appointment.getStartAt().isAfter(now())) {
@@ -59,19 +67,6 @@ public class AppointmentService {
                 .orElseThrow(() -> new PatientNotFoundException(dto.patientId()));
         appointment.setPatient(patient);
         return toDTO(appointmentRepository.save(appointment));
-    }
-
-    public List<AppointmentDTO> getAppointments(Boolean available, Long doctorId, Long patientId) {
-        if (patientId != null && !patientRepository.existsById(patientId)) {
-            throw new PatientNotFoundException(patientId);
-        }
-
-        return appointmentRepository.findAll().stream()
-                .filter(a -> doctorId == null || a.getDoctor().getId().equals(doctorId))
-                .filter(a -> patientId == null || (a.getPatient() != null && a.getPatient().getId().equals(patientId)))
-                .filter(a -> available == null || available.equals(a.getPatient() == null && a.getStartAt().isAfter(now())))
-                .map(this::toDTO)
-                .toList();
     }
 
     private Appointment findAppointment(Long id) {
